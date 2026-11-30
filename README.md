@@ -39,6 +39,7 @@ Easybilling берет на себя всю сложную техническу�
 
 1. Развернуть проект
 2. config/cron/cron - прописать cron
+3. Тесты *php vendor/bin/codecept run tests/api/*
 
 Для помощи с настройкой оставьте заявку на сайте https://easybilling.pro/
 
