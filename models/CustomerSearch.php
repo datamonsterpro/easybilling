@@ -1,0 +1,91 @@
+<?php
+
+namespace app\models;
+
+use yii\base\Model;
+use yii\data\ActiveDataProvider;
+use app\models\Customer;
+
+/**
+ * CustomerSearch represents the model behind the search form of `app\models\Customer`.
+ */
+class CustomerSearch extends Customer
+{
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['id', 'user_id', 'project_id', 'external_id', 'check_access_type_id', 'is_active', 'tg_id', 'max_id', 'day_created_at', 'week_created_at', 'month_created_at', 'year_created_at', 'last_visit_at', 'last_payment_at', 'created_at'], 'integer'],
+            [['contract_id', 'email', 'phone', 'tg_username', 'max_username', 'hash'], 'safe'],
+            [['balance'], 'number'],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function scenarios()
+    {
+        // bypass scenarios() implementation in the parent class
+        return Model::scenarios();
+    }
+
+    /**
+     * Creates data provider instance with search query applied
+     *
+     * @param array $params
+     * @param string|null $formName Form name to be used into `->load()` method.
+     *
+     * @return ActiveDataProvider
+     */
+    public function search($params, $formName = null)
+    {
+        $query = Customer::find();
+
+        // add conditions that should always apply here
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
+        ]);
+
+        $this->load($params, $formName);
+
+        if (!$this->validate()) {
+            // uncomment the following line if you do not want to return any records when validation fails
+            // $query->where('0=1');
+            return $dataProvider;
+        }
+
+        // grid filtering conditions
+        $query->andFilterWhere([
+            'id' => $this->id,
+            'user_id' => $this->user_id,
+            'project_id' => $this->project_id,
+            'external_id' => $this->external_id,
+            'check_access_type_id' => $this->check_access_type_id,
+            'is_active' => $this->is_active,
+            'tg_id' => $this->tg_id,
+            'max_id' => $this->max_id,
+            'balance' => $this->balance,
+            'day_created_at' => $this->day_created_at,
+            'week_created_at' => $this->week_created_at,
+            'month_created_at' => $this->month_created_at,
+            'year_created_at' => $this->year_created_at,
+            'last_visit_at' => $this->last_visit_at,
+            'last_payment_at' => $this->last_payment_at,
+            'created_at' => $this->created_at,
+        ]);
+
+        $query->andFilterWhere(['like', 'contract_id', $this->contract_id])
+            ->andFilterWhere(['like', 'email', $this->email])
+            ->andFilterWhere(['like', 'phone', $this->phone])
+            ->andFilterWhere(['like', 'tg_username', $this->tg_username])
+            ->andFilterWhere(['like', 'max_username', $this->max_username])
+            ->andFilterWhere(['like', 'hash', $this->hash]);
+
+        return $dataProvider;
+    }
+}

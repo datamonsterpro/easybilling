@@ -1,0 +1,91 @@
+{
+  "name": "alexeylaptev/siteparser",
+  "description": "Site Parser",
+  "type": "project",
+  "minimum-stability": "stable",
+  "require": {
+    "php": ">=8.2.0",
+    "ext-intl": "*",
+    "ext-zip": "*",
+    "yiisoft/yii2": "~2.0.24",
+    "yiisoft/yii2-swiftmailer": "~2.1.0",
+    "giggsey/libphonenumber-for-php": "^8.10",
+    "sunra/php-simple-html-dom-parser": "^1.5",
+    "omnilight/yii2-scheduling": "*",
+    "guzzlehttp/guzzle": "^7.0",
+    "kartik-v/yii2-widget-select2": "^2.2",
+    "kartik-v/yii2-widget-datepicker": "^1.4",
+    "claviska/simpleimage": "^3.7.0",
+    "ramsey/uuid": "^4.2",
+    "pear/numbers_words": "~0.18.2",
+    "matomo/device-detector": "^6.0",
+    "alexeevdv/yii2-recaptcha-widget": "^1.2",
+    "telegram-bot/api": "^2.5",
+    "phpoffice/phpspreadsheet": "^1.29",
+    "elasticsearch/elasticsearch": "^8.10",
+    "caophihung94/php-simple-html-dom-parser": "~1.7.5",
+    "yiisoft/yii2-bootstrap5": "^2.0",
+    "yoomoney/yookassa-sdk-php": "^3.3",
+    "mpdf/mpdf": "^8.3.1",
+    "kwn/number-to-words": "^2.9",
+    "supplyhog/yii2-clipboardjs": "dev-master#9bb74f4cfef3ddd05a572e0c0c59ed2cef3745f4",
+    "zircote/swagger-php": "*",
+    "matthiasmullie/minify": "*"
+  },
+  "require-dev": {
+    "yiisoft/yii2-debug": "*",
+    "yiisoft/yii2-gii": "*",
+    "yiisoft/yii2-faker": "*",
+    "codeception/codeception": "*",
+    "codeception/verify": "*",
+    "codeception/specify": "*",
+    "symfony/browser-kit": "*",
+    "codeception/module-filesystem": "*",
+    "codeception/module-yii2": "*",
+    "codeception/module-asserts": "*",
+    "codeception/module-rest": "*",
+    "codeception/module-db": "*",
+    "codeception/module-phpbrowser": "*"
+  },
+  "config": {
+    "process-timeout": 1800,
+    "fxp-asset": {
+      "enabled": false
+    },
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true,
+      "php-http/discovery": true
+    }
+  },
+  "scripts": {
+    "post-install-cmd": [
+      "yii\\composer\\Installer::postInstall"
+    ],
+    "post-create-project-cmd": [
+      "yii\\composer\\Installer::postCreateProject",
+      "yii\\composer\\Installer::postInstall"
+    ]
+  },
+  "extra": {
+    "yii\\composer\\Installer::postCreateProject": {
+      "setPermission": [
+        {
+          "runtime": "0777",
+          "web/assets": "0777",
+          "yii": "0755"
+        }
+      ]
+    },
+    "yii\\composer\\Installer::postInstall": {
+      "generateCookieValidationKey": [
+        "config/web.php"
+      ]
+    }
+  },
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://asset-packagist.org"
+    }
+  ]
+}
