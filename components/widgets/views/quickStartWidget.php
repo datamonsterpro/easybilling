@@ -50,6 +50,7 @@ use app\components\widgets\HelpWidget;
                     </td>
                     <td nowrap>
                         <?= $item['isChecked'] ? 'Готово' : 'Не готово' ?>
+                        
                     </td>
                 </tr>
             <?php endif; ?>
