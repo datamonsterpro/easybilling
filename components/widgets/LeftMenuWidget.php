@@ -4,12 +4,15 @@ namespace app\components\widgets;
 
 use app\components\common\AppWidget;
 use app\models\Project;
+use app\models\User;
+use Yii;
 
 class LeftMenuWidget extends AppWidget
 {
 
     public function run()
     {
+        $user = User::findOne($this->userId);
         $items = [
             [
                 'title' => 'Проекты',
@@ -176,7 +179,7 @@ class LeftMenuWidget extends AppWidget
                 'title' => 'Аккаунт',
                 'items' => [
                     [
-                        'label' => 'Выйти',
+                        'label' => 'Выйти (' . $user->email . ')',
                         'url' => '/logout'
                     ]
                 ]

@@ -49,7 +49,7 @@ use app\components\widgets\HelpWidget;
                         <?php endif; ?>
                     </td>
                     <td nowrap>
-                        <?= $item['isChecked'] ? t('Готово') : t('Не готово') ?>
+                        <?= $item['isChecked'] ? 'Готово' : 'Не готово' ?>
                     </td>
                 </tr>
             <?php endif; ?>
