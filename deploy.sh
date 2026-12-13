@@ -14,4 +14,6 @@ sudo ps aux | grep yii | awk '{print $2}' | xargs kill -9
 ./yii minify
 chmod -R 777 web/images
 chown -R www-data:www-data runtime
+chown -R www-data:www-data web/assets
 chmod -R 777 runtime
+chmod -R 777 web/assets

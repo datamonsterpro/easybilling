@@ -57,6 +57,7 @@ class DeployController extends Controller
 
         $dirs = [
             '@runtime/cache',
+            '@app/web/assets',
         ];
 
         foreach ($dirs as $dir) {
