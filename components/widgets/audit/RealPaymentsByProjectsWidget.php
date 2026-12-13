@@ -4,6 +4,7 @@ namespace app\components\widgets\audit;
 
 use app\assets\libs\AmChartsAsset;
 use app\components\common\AppWidget;
+use app\components\helpers\DateHelper;
 use app\models\Project;
 use app\models\Transaction;
 
@@ -50,7 +51,11 @@ class RealPaymentsByProjectsWidget extends AppWidget
 
         $result = [];
         foreach ($rows as $row) {
-            $result[$row['month_created_at']][$row['project_id']] = round($row['amount']);
+            $mts = DateHelper::getFirstDayOfMonth($row['month_created_at']);
+            if (!isset($result[$mts][$row['project_id']])) {
+                $result[$mts][$row['project_id']] = 0;
+            }
+            $result[$mts][$row['project_id']] += round($row['amount']);
         }
         return $result;
     }
