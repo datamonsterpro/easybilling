@@ -1918,6 +1918,53 @@
                     }
                 ]
             }
+        },
+        "/email-event/unfollow": {
+            "get": {
+                "tags": [
+                    "Email-рассылки"
+                ],
+                "summary": "Отписать кастомера от события рассылки",
+                "operationId": "a2894893b642fb5d08569539490fed43",
+                "parameters": [
+                    {
+                        "name": "customer_hash",
+                        "in": "query",
+                        "description": "Hash кастомера",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "event_id",
+                        "in": "query",
+                        "description": "ID события",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успешный ответ",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "tags": [

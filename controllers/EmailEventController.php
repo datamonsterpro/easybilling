@@ -3,8 +3,10 @@
 namespace app\controllers;
 
 use app\components\common\AppController;
+use app\models\Customer;
 use app\models\EmailEvent;
 use app\models\EmailEventSearch;
+use app\models\EmailEventUnfollowed;
 use Yii;
 use yii\web\NotFoundHttpException;
 
@@ -102,6 +104,7 @@ class EmailEventController extends AppController
 
         return $this->redirect(['index']);
     }
+
 
     /**
      * Finds the EmailEvent model based on its primary key value.

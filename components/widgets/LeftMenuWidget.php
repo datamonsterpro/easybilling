@@ -134,6 +134,10 @@ class LeftMenuWidget extends AppWidget
                         'label' => 'Логи',
                         'url' => '/email-event-log'
                     ],
+                    [
+                        'label' => 'Отписки',
+                        'url' => '/email-event-unfollowed'
+                    ],
                 ]
             ],
             [

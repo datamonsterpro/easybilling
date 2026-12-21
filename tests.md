@@ -13,6 +13,7 @@ php vendor/bin/codecept run tests/api/Processing/PromisedPaymentTest.php --debug
 php vendor/bin/codecept run tests/api/Processing/ProductDiscountTestTest.php --debug
 php vendor/bin/codecept run tests/api/PaymentFormMethod/IndexActionTest.php --debug
 php vendor/bin/codecept run tests/api/Click/IndexActionTest.php --debug
+php vendor/bin/codecept run tests/api/EmailEvent/IndexActionTest.php --debug
 php vendor/bin/codecept run tests/api/Product/IndexActionTest.php --debug
 php vendor/bin/codecept run tests/api/Discount/IndexActionTest.php --debug
 php vendor/bin/codecept run tests/api/Subscription/IndexActionTest.php --debug

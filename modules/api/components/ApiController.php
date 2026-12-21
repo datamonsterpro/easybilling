@@ -11,6 +11,7 @@ namespace app\modules\api\components;
 
 use app\components\common\RestController;
 use app\models\AccessToken;
+use yii\filters\AccessControl;
 use yii\filters\auth\CompositeAuth;
 use yii\filters\auth\HttpBearerAuth;
 use yii\filters\Cors;

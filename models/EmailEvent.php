@@ -185,15 +185,6 @@ class EmailEvent extends AppModel
         ];
     }
 
-    public function getTestCustomersIdArray()
-    {
-        $result = [];
-        if ($this->test_customers_id) {
-            $result = ArrayHelper::safeExplode($this->test_customers_id, ',');
-        }
-        return $result;
-    }
-
     public static function getLimitList()
     {
         return [

@@ -27,6 +27,7 @@ class SwaggerController extends Controller
             \Yii::getAlias('@app/modules/api') . '/controllers/ProductController.php',
             \Yii::getAlias('@app/modules/api') . '/controllers/EmailEventLogController.php',
             \Yii::getAlias('@app/modules/api') . '/controllers/ClickController.php',
+            \Yii::getAlias('@app/modules/api') . '/controllers/EmailEventController.php',
 //            \Yii::getAlias('@app/models') . '/Customer.php',
 //            \Yii::getAlias('@app/modules/api') . '/controllers/DefaultController.php',
         ];

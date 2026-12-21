@@ -14,28 +14,19 @@ use app\components\helpers\JsonHelper;
 use app\components\Logger;
 use app\components\Translate;
 use app\models\BalanceChangeLog;
-use app\models\ChInsertQueue;
 use app\models\Click;
 use app\models\CommandExecuteLog;
 use app\models\CustomerDiscount;
 use app\models\DocMacros;
-use app\models\DomainFile;
 use app\models\EmailEventLog;
+use app\models\EmailEventUnfollowed;
 use app\models\EventQueue;
 use app\models\InvoiceLog;
 use app\models\ProductDiscount;
 use app\models\ProductInstance;
 use app\models\Rate;
-use app\models\Stat;
 use app\models\Subscription;
-use app\models\TgstatPost;
 use app\models\Transaction;
-use app\models\UserQueryChExecuteLog;
-use app\models\UserQueryError;
-use app\models\YoutubeApiKey;
-use app\models\YoutubeChannelList;
-use app\models\YoutubeChannelStat;
-use app\models\YoutubeVideoStat;
 use Yii;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
@@ -307,6 +298,7 @@ class AppModel extends ActiveRecord
                 case EmailEventLog::class:
                 case Click::class:
                 case EventQueue::class:
+                case EmailEventUnfollowed::class:
                     Yii::error($this->errors);
                     if (AppHelper::isCLI()) {
                         Logger::error(JsonHelper::encode($this->errors));
@@ -349,6 +341,6 @@ class AppModel extends ActiveRecord
             self::STATUS_ID_IS_ABORTED_BY_CONDITION => 'Прервано по условию',
             self::STATUS_ID_IS_SKIPPED => 'Пропущен',
         ];
-        return Translate::translateArray($items);
+        return $items;
     }
 }

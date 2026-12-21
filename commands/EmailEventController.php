@@ -10,6 +10,7 @@ use app\components\Logger;
 use app\models\Customer;
 use app\models\EmailEvent;
 use app\models\EmailEventLog;
+use app\models\EmailEventUnfollowed;
 use app\models\EventQueue;
 use app\models\Subscription;
 use GuzzleHttp\Client;
@@ -177,8 +178,10 @@ class EmailEventController extends Controller
                     $log->status_id = EmailEventLog::STATUS_ID_NEW;
                     if ($log->save()) {
                         $event->status_id = EventQueue::STATUS_ID_SUCCESS;
-                        $event->save();
+                    } else {
+                        $event->status_id = EventQueue::STATUS_ID_FAIL;
                     }
+                    $event->save();
                 } else {
                     \Yii::error('Customer not found for event queue: ' . $event->id);
                 }
@@ -206,10 +209,6 @@ class EmailEventController extends Controller
             )
             ->andWhere(['>=', 'created_at', time() - 60 * 5]);
 
-        if ($model->getTestCustomersIdArray()) {
-            $query->andWhere(['in', 'id', $model->getTestCustomersIdArray()]);
-        }
-
         if ($limit) {
             $query->limit($limit);
         }
@@ -223,6 +222,7 @@ class EmailEventController extends Controller
          */
 
         foreach ($events as $event) {
+            Logger::trace('Customer: ' . $event->customer_id . ', event: ' . $event->id);
             $exists = EmailEventLog::find()
                 ->where(
                     [
@@ -252,8 +252,10 @@ class EmailEventController extends Controller
                     $log->status_id = EmailEventLog::STATUS_ID_NEW;
                     if ($log->save()) {
                         $event->status_id = EventQueue::STATUS_ID_SUCCESS;
-                        $event->save();
+                    } else {
+                        $event->status_id = EventQueue::STATUS_ID_FAIL;
                     }
+                    $event->save();
                 } else {
                     \Yii::error('Customer not found for event queue: ' . $event->id);
                 }
@@ -261,6 +263,7 @@ class EmailEventController extends Controller
         }
 
     }
+
     private function processBalanceReplenished($model)
     {
         Logger::trace(__METHOD__);
@@ -328,8 +331,10 @@ class EmailEventController extends Controller
                     $log->status_id = EmailEventLog::STATUS_ID_NEW;
                     if ($log->save()) {
                         $event->status_id = EventQueue::STATUS_ID_SUCCESS;
-                        $event->save();
+                    } else {
+                        $event->status_id = EventQueue::STATUS_ID_FAIL;
                     }
+                    $event->save();
                 } else {
                     \Yii::error('Customer not found for event queue: ' . $event->id);
                 }
@@ -356,10 +361,6 @@ class EmailEventController extends Controller
             ->andWhere(['>', 'r.cost', 0])
             ->andWhere(['<=', 'c.created_at', time() - 86400 * 30])
             ->orderBy('c.id');
-
-        if ($model->getTestCustomersIdArray()) {
-            $query->andWhere(['in', 'id', $model->getTestCustomersIdArray()]);
-        }
 
         if ($limit) {
             $query->limit($limit);
@@ -450,11 +451,12 @@ class EmailEventController extends Controller
      * @param $body
      * @return mixed
      */
-    private function addUnfollowLink($event, $customer, $body)
+    private
+    function addUnfollowLink($event, $customer, $body)
     {
         $result = $body;
 
-        $url = 'https://app.easybilling.pro/email-event/unfollow?' . http_build_query(['event_id' => $event->id, 'customer_id' => $customer->id]);
+        $url = 'https://api.easybilling.pro/email-event/unfollow?' . http_build_query(['event_id' => $event->id, 'customer_hash' => $customer->hash]);
 
         $result .= "\n\n" . Html::a('Отписаться от рассылки', $url, ['target' => '_blank']);
 

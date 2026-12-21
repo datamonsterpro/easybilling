@@ -49,8 +49,8 @@ class AppController extends Controller
                     [
                         'allow' => true,
                         'roles' => ['?'],
-                        'controllers' => ['site', 'brief', 'default', 'tg-stat', 'error', 'youtube-video-stat', 'tg-job', 'sitemap', 'api-docs', 'doc'],
-                        'actions' => ['login', 'register', 'index', 'recovery', 'reset-password', 'view', 'success', 'rates', 'domains', 'affiliate', 'cold-emails', 'tg-job', 'static', 'pdf']
+                        'controllers' => ['site', 'brief', 'default', 'tg-stat', 'error', 'youtube-video-stat', 'tg-job', 'sitemap', 'api-docs', 'doc', 'email-event'],
+                        'actions' => ['login', 'register', 'index', 'recovery', 'reset-password', 'view', 'success', 'rates', 'domains', 'affiliate', 'cold-emails', 'tg-job', 'static', 'pdf', 'unfollow']
                     ],
                     [
                         'allow' => true,
