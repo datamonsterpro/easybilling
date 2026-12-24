@@ -458,12 +458,12 @@ class IndexActionTest extends AppCodeceptionUnit
         ConsoleHelper::yiiCommand('email-event/process-event');
         ConsoleHelper::yiiCommand('email-event/process-event');
 
-        self::assertEquals(0, EmailEventLog::find()->where(['project_id' => $this->projectId, 'status_id' => EmailEventLog::STATUS_ID_NEW])->count());
+        self::assertEquals(1, EmailEventLog::find()->where(['project_id' => $this->projectId, 'status_id' => EmailEventLog::STATUS_ID_UNFOLLOWED])->count());
 
         ConsoleHelper::yiiCommand('email-event/process-log');
         ConsoleHelper::yiiCommand('email-event/process-log');
 
-        self::assertEquals(1, EventQueue::find()->where(['project_id' => $this->projectId, 'event_id' => EventQueue::EVENT_BALANCE_IS_OVER, 'status_id' => EventQueue::STATUS_ID_FAIL])->count());
+        self::assertEquals(1, EventQueue::find()->where(['project_id' => $this->projectId, 'event_id' => EventQueue::EVENT_BALANCE_IS_OVER, 'status_id' => EventQueue::STATUS_ID_SUCCESS])->count());
 
     }
 

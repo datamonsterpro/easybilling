@@ -59,11 +59,17 @@ class EmailEventController extends Controller
         Logger::trace('DONE');
     }
 
-    public function actionProcessLog()
+    public function actionProcessLog($id = null)
     {
-        $models = EmailEventLog::find()
-            ->where(['status_id' => EmailEventLog::STATUS_ID_NEW])
-            ->all();
+        if ($id) {
+            $models = EmailEventLog::find()
+                ->where(['id' => $id])
+                ->all();
+        } else {
+            $models = EmailEventLog::find()
+                ->where(['status_id' => EmailEventLog::STATUS_ID_NEW])
+                ->all();
+        }
 
         Logger::trace('FOUND: ' . count($models));
 

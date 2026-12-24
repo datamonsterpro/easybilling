@@ -35,6 +35,9 @@ $this->params['breadcrumbs'][] = $this->title;
                         case EmailEventLog::STATUS_ID_IN_PROCESSING:
                             $class = 'table-warning';
                             break;
+                        case EmailEventLog::STATUS_ID_UNFOLLOWED:
+                            $class = 'table-active';
+                            break;
                     }
 
                     if ($class) {
@@ -57,7 +60,12 @@ $this->params['breadcrumbs'][] = $this->title;
                         'title',
 //            'body:ntext',
                     //'webhook_url:ntext',
-                        'status_id',
+                        'status_id' => [
+                                'attribute' => 'status_id',
+                                'value' => function ($model) {
+                                    return \app\components\ArrayHelper::getValue(EmailEventLog::getStatusList(), $model->status_id);
+                                }
+                        ],
                     //'request_body:ntext',
                         'http_code',
                     //'http_error:ntext',
