@@ -18,6 +18,7 @@ use app\models\Click;
 use app\models\CommandExecuteLog;
 use app\models\CustomerDiscount;
 use app\models\DocMacros;
+use app\models\DuplicateCheck;
 use app\models\EmailEventLog;
 use app\models\EmailEventUnfollowed;
 use app\models\EventQueue;
@@ -299,6 +300,7 @@ class AppModel extends ActiveRecord
                 case Click::class:
                 case EventQueue::class:
                 case EmailEventUnfollowed::class:
+                case DuplicateCheck::class:
                     Yii::error($this->errors);
                     if (AppHelper::isCLI()) {
                         Logger::error(JsonHelper::encode($this->errors));

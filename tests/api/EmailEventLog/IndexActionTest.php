@@ -14,6 +14,7 @@ use app\models\Log;
 use app\models\Product;
 use app\models\Rate;
 use app\models\Transaction;
+use app\models\WebhookLog;
 
 /**
  * Class IndexActionTest
@@ -294,10 +295,12 @@ class IndexActionTest extends AppCodeceptionUnit
 
         EmailEventLog::deleteAll(['project_id' => $this->projectId]);
         EmailEvent::deleteAll(['project_id' => $this->projectId]);
+        WebhookLog::deleteAll(['project_id' => $this->projectId]);
 
         self::assertEquals(0, EventQueue::find()->where(['project_id' => $this->projectId])->count());
         self::assertEquals(0, EmailEventLog::find()->where(['project_id' => $this->projectId])->count());
         self::assertEquals(0, EmailEvent::find()->where(['project_id' => $this->projectId])->count());
+        self::assertEquals(0, WebhookLog::find()->where(['project_id' => $this->projectId])->count());
 
         $emailEvent = new EmailEvent();
         $emailEvent->user_id = $this->userId;
@@ -464,6 +467,7 @@ class IndexActionTest extends AppCodeceptionUnit
         ConsoleHelper::yiiCommand('email-event/process-log');
 
         self::assertEquals(1, EventQueue::find()->where(['project_id' => $this->projectId, 'event_id' => EventQueue::EVENT_BALANCE_IS_OVER, 'status_id' => EventQueue::STATUS_ID_SUCCESS])->count());
+        self::assertEquals(0, WebhookLog::find()->where(['project_id' => $this->projectId])->count());
 
     }
 
@@ -648,10 +652,12 @@ class IndexActionTest extends AppCodeceptionUnit
 
         Customer::deleteAll(['project_id' => $this->projectId]);
         EmailEvent::deleteAll(['project_id' => $this->projectId]);
+        WebhookLog::deleteAll(['project_id' => $this->projectId]);
 
         self::assertEquals(0, Customer::find()->where(['project_id' => $this->projectId])->count());
         self::assertEquals(0, EmailEvent::find()->where(['project_id' => $this->projectId])->count());
         self::assertEquals(0, EmailEventLog::find()->where(['project_id' => $this->projectId])->count());
+        self::assertEquals(0, WebhookLog::find()->where(['project_id' => $this->projectId])->count());
 
         $emailEvent = new EmailEvent();
         $emailEvent->user_id = $this->userId;
@@ -725,7 +731,96 @@ class IndexActionTest extends AppCodeceptionUnit
         self::assertEquals(2, Customer::find()->where(['project_id' => $this->projectId])->count());
         self::assertEquals(2, EmailEventLog::find()->where(['project_id' => $this->projectId, 'status_id' => EmailEventLog::STATUS_ID_SUCCESS])->count());
         self::assertEquals(2, EventQueue::find()->where(['project_id' => $this->projectId, 'event_id' => EventQueue::EVENT_REGISTER, 'status_id' => EventQueue::STATUS_ID_SUCCESS])->count());
+        self::assertEquals(2, WebhookLog::find()->where(['project_id' => $this->projectId])->count());
+    }
+    public function testDuplicate()
+    {
+        $I = $this->tester;
 
+        Customer::deleteAll(['project_id' => $this->projectId]);
+        EmailEvent::deleteAll(['project_id' => $this->projectId]);
+        WebhookLog::deleteAll(['project_id' => $this->projectId]);
+
+        self::assertEquals(0, Customer::find()->where(['project_id' => $this->projectId])->count());
+        self::assertEquals(0, EmailEvent::find()->where(['project_id' => $this->projectId])->count());
+        self::assertEquals(0, EmailEventLog::find()->where(['project_id' => $this->projectId])->count());
+        self::assertEquals(0, WebhookLog::find()->where(['project_id' => $this->projectId])->count());
+
+        $emailEvent = new EmailEvent();
+        $emailEvent->user_id = $this->userId;
+        $emailEvent->project_id = $this->projectId;
+        $emailEvent->name = 'Тест реги';
+        $emailEvent->is_active = 1;
+        $emailEvent->event_id = EmailEvent::EVENT_REGISTER;
+        $emailEvent->title = 'Заголовок';
+        $emailEvent->body = 'Тело';
+        $emailEvent->webhook_url = 'https://api.apimonster.ru/webhooks/6/2/18/f3d92686721cac1c241b820fc6421221/';
+        $emailEvent->day = date('j');
+        $emailEvent->hour = date('H');
+        $emailEvent->limit = 0;
+
+        self::assertTrue($emailEvent->save());
+
+        $cases = [
+            [
+                'params' => [
+                    'email' => 'test1@billing.ru',
+                    'phone' => '7999000001',
+                ],
+                'code' => 200
+            ],
+            [
+                'params' => [
+                    'email' => 'test1@billing.ru',
+                    'phone' => '7999000001',
+                ],
+                'code' => 200
+            ],
+            [
+                'params' => [
+                    'email' => 'test2@billing.ru',
+                    'phone' => '7999000002',
+                    'external_id' => '123',
+                    'contract_id' => '456'
+                ],
+                'code' => 200
+            ],
+
+        ];
+
+        foreach ($cases as $case) {
+            $params = $case['params'];
+
+            $I->sendPost('/customer', $params);
+            $I->seeResponseCodeIs($case['code']);
+            $I->seeResponseIsJson();
+
+
+            if ($case['code'] === 200) {
+                $id = $I->grabDataFromResponseByJsonPath('data.id')[0];
+                $customer = Customer::findOne(['id' => $id, 'project_id' => $this->projectId]);
+                self::assertEquals($id, $customer->id);
+                self::assertTrue($customer->day_created_at > 100000);
+//            self::assertTrue($customer->week_created_at > 0);
+                self::assertTrue($customer->month_created_at > 100000);
+                self::assertTrue($customer->year_created_at > 100000);
+            }
+        }
+
+        ConsoleHelper::yiiCommand('email-event/process-event');
+        ConsoleHelper::yiiCommand('email-event/process-event');
+
+        self::assertEquals(2, EmailEventLog::find()->where(['project_id' => $this->projectId, 'status_id' => EmailEventLog::STATUS_ID_NEW])->count());
+
+        ConsoleHelper::yiiCommand('email-event/process-log');
+        ConsoleHelper::yiiCommand('email-event/process-log');
+
+        $eventLog = EmailEventLog::findOne(['project_id' => $this->projectId]);
+
+        ConsoleHelper::yiiCommand('email-event/process-log ' . $eventLog->id);
+        ConsoleHelper::yiiCommand('email-event/process-log ' . $eventLog->id);
+
+        self::assertEquals(2, WebhookLog::find()->where(['project_id' => $this->projectId])->count());
     }
 
     public function testSetExternalId()

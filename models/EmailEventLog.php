@@ -33,6 +33,7 @@ class EmailEventLog extends AppModel
 {
 
     public const STATUS_ID_UNFOLLOWED = 10;
+    public const STATUS_ID_DUPLICATE = 11;
 
     /**
      * {@inheritdoc}
@@ -117,7 +118,8 @@ class EmailEventLog extends AppModel
     public static function getStatusList()
     {
         $result = parent::getStatusList();
-        $result[self::STATUS_ID_UNFOLLOWED] = 'Unfollowed';
+        $result[self::STATUS_ID_UNFOLLOWED] = 'Клиент отписался';
+        $result[self::STATUS_ID_DUPLICATE] = 'Попытка дубликата';
         return $result;
     }
 

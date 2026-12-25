@@ -8,11 +8,13 @@ use app\components\helpers\JsonHelper;
 use app\components\helpers\TextHelper;
 use app\components\Logger;
 use app\models\Customer;
+use app\models\DuplicateCheck;
 use app\models\EmailEvent;
 use app\models\EmailEventLog;
 use app\models\EmailEventUnfollowed;
 use app\models\EventQueue;
 use app\models\Subscription;
+use app\models\WebhookLog;
 use GuzzleHttp\Client;
 use yii\console\Controller;
 use yii\helpers\Html;
@@ -100,21 +102,47 @@ class EmailEventController extends Controller
             $model->request_body = JsonHelper::encode($data);
             $model->save();
 
-            $r = $client->request('POST', $model->webhook_url, [
-                'json' => $data,
-                'http_errors' => false
-            ]);
-            $model->http_code = $r->getStatusCode();
-            $content = $r->getBody()->getContents();
-            $model->response_body = $content;
-            if ($model->http_code === 200) {
-                $model->status_id = EmailEventLog::STATUS_ID_SUCCESS;
-                Logger::success(' - ' . $model->id);
+
+            $check = new DuplicateCheck();
+            $check->user_id = $model->user_id;
+            $check->project_id = $model->project_id;
+            $check->content = JsonHelper::encode($data);
+            $check->hash = DuplicateCheck::getHash($data);
+
+            if ($check->save()) {
+                $log = new WebhookLog();
+                $log->user_id = $model->user_id;
+                $log->project_id = $model->project_id;
+                $log->url = $model->webhook_url;
+                $log->request_body = JsonHelper::encode($data);
+                $log->method = 'POST';
+                $log->save();
+
+                $r = $client->request('POST', $model->webhook_url, [
+                    'json' => $data,
+                    'http_errors' => false
+                ]);
+                $model->http_code = $r->getStatusCode();
+                $content = $r->getBody()->getContents();
+                $model->response_body = $content;
+                if ($model->http_code === 200) {
+                    $model->status_id = EmailEventLog::STATUS_ID_SUCCESS;
+                    Logger::success(' - ' . $model->id);
+                } else {
+                    $model->http_error = $content;
+                    $model->status_id = EmailEventLog::STATUS_ID_FAIL;
+                    Logger::error(' - ' . $model->id);
+                }
+
+                $log->response_body = $content;
+                $log->response_code = $model->http_code;
+                $log->save();
             } else {
-                $model->http_error = $content;
-                $model->status_id = EmailEventLog::STATUS_ID_FAIL;
-                Logger::error(' - ' . $model->id);
+                $model->status_id = EmailEventLog::STATUS_ID_DUPLICATE;
+                $model->save();
+                Logger::error('- content already sent');
             }
+
             $model->processed_at = time();
             $model->save();
         }
